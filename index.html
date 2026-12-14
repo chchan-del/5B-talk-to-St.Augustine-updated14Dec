@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>與聖奧斯定對話 — 尋找真正持久的喜樂</title>
+  <style>
+    :root {
+      --primary: #6b4c35;       /* 奧斯定會修士服深棕色 */
+      --primary-light: #8c6649;
+      --accent: #d4a359;        /* 溫暖聖光金 */
+      --bg-cream: #faf6f0;      /* 羊皮紙暖白背景 */
+      --chat-bg: #ffffff;
+      --bot-bubble: #f3ece1;
+      --user-bubble: #6b4c35;
+      --text-dark: #2c221e;
+      --text-muted: #6e6259;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "PingFang HK", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-cream);
+      color: var(--text-dark);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 12px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 680px;
+      height: 92vh;
+      max-height: 820px;
+      background: var(--chat-bg);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(60, 40, 20, 0.12);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid #e6dccf;
+      position: relative;
+    }
+
+    /* 頂部標題列 */
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #fff3dc;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: bold;
+      border: 2px solid var(--accent);
+      flex-shrink: 0;
+    }
+
+    .title-group h1 {
+      font-size: 1.1rem;
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+
+    .title-group p {
+      font-size: 0.82rem;
+      color: #f7ead7;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .export-header-btn {
+      background: var(--accent);
+      color: #2c221e;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 18px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .export-header-btn:hover {
+      background: #e0b26b;
+      transform: translateY(-1px);
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.18);
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* 老師設定面板（預設收合） */
+    .settings-panel {
+      background: #fdf9f2;
+      border-bottom: 1px solid #e6dccf;
+      padding: 14px 20px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    .settings-panel.open {
+      display: flex;
+    }
+
+    .settings-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .settings-row input {
+      flex: 1;
+      min-width: 200px;
+      padding: 8px 12px;
+      border: 1px solid #cbbba8;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .save-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .save-btn:hover {
+      background: var(--primary-light);
+    }
+
+    .hint-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* 對話區 */
+    .chat-box {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background-image: radial-gradient(#e8dfd3 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .message {
+      display: flex;
+      flex-direction: column;
+      max-width: 82%;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.bot {
+      align-self: flex-start;
+    }
+
+    .message.user {
+      align-self: flex-end;
+    }
+
+    .sender-name {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      padding: 0 4px;
+    }
+
+    .message.user .sender-name {
+      text-align: right;
+    }
+
+    .bubble {
+      padding: 12px 16px;
+      border-radius: 18px;
+      line-height: 1.6;
+      font-size: 1rem;
+      word-wrap: break-word;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .message.bot .bubble {
+      background: var(--bot-bubble);
+      color: var(--text-dark);
+      border-bottom-left-radius: 4px;
+      border: 1px solid #e5d8c5;
+    }
+
+    .message.user .bubble {
+      background: var(--user-bubble);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    /* 範例個案快捷按鈕 */
+    .quick-prompts {
+      padding: 8px 16px;
+      background: #faf6f0;
+      border-top: 1px solid #efe7dc;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .quick-btn {
+      background: #fff;
+      border: 1px solid #d8c8b4;
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .quick-btn:hover {
+      background: var(--bot-bubble);
+      border-color: var(--primary);
+    }
+
+    /* 底部輸入區 */
+    .input-area {
+      padding: 14px 16px;
+      background: #fff;
+      border-top: 1px solid #e6dccf;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1.5px solid #d5c6b3;
+      border-radius: 24px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-area input:focus {
+      border-color: var(--primary);
+    }
+
+    .send-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 24px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .send-btn:hover:not(:disabled) {
+      background: var(--primary-light);
+    }
+
+    .send-btn:disabled {
+      background: #bfa998;
+      cursor: not-allowed;
+    }
+
+    .typing {
+      font-style: italic;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* 匯出對話紀錄彈窗 (Modal) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 25, 18, 0.55);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+      border: 1px solid #e6dccf;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-card h2 {
+      font-size: 1.15rem;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .modal-card p.sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: var(--text-dark);
+    }
+
+    .form-group input {
+      padding: 9px 12px;
+      border: 1.5px solid #d5c6b3;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .modal-btn {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+      text-align: center;
+      min-width: 110px;
+    }
+
+    .btn-download {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-download:hover {
+      background: var(--primary-light);
+    }
+
+    .btn-copy {
+      background: #f3ece1;
+      color: var(--primary);
+      border: 1px solid #d5c6b3;
+    }
+
+    .btn-copy:hover {
+      background: #e8dccb;
+    }
+
+    .btn-cancel {
+      background: #eee;
+      color: #555;
+      flex: 0 0 auto;
+    }
+
+    .btn-cancel:hover {
+      background: #e0e0e0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- 頂部標題與描述 -->
+  <header>
+    <div class="header-info">
+      <div class="avatar" title="聖奧斯定">✝️</div>
+      <div class="title-group">
+        <h1>聖奧斯定 (St. Augustine)</h1>
+        <p>向聖奧斯定請教煩惱，尋找真正持久的喜樂！</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="export-header-btn" id="openExportBtn" title="下載或複製對話紀錄交給老師">📥 匯出紀錄</button>
+      <button class="icon-btn" id="resetBtn" title="重新開始對話">🔄</button>
+      <button class="icon-btn" id="settingsToggleBtn" title="老師設定 (API Key)">⚙️</button>
+    </div>
+  </header>
+
+  <!-- 老師設定區（免帳號登入，僅需填寫 API Key） -->
+  <div class="settings-panel" id="settingsPanel">
+    <div class="settings-row">
+      <label for="apiKeyInput"><strong>Gemini API Key：</strong></label>
+      <input type="password" id="apiKeyInput" placeholder="請貼上 AIzaSy 開頭的 Gemini API Key" />
+      <button class="save-btn" id="saveKeyBtn">儲存設定</button>
+    </div>
+    <p class="hint-text">
+      💡 無需任何個人帳號登入。金鑰僅儲存在此瀏覽器本機中。若未填寫金鑰，系統會顯示模擬教學回覆以便預覽介面。
+    </p>
+  </div>
+
+  <!-- 對話視窗 -->
+  <div class="chat-box" id="chatBox"></div>
+
+  <!-- 適合小五學生的常見個案提示（可點擊直接發問） -->
+  <div class="quick-prompts">
+    <button class="quick-btn" data-text="我考第一名得到大家讚賞，但過了兩日又覺得好空虛，點算好？">🏆 考第一但很快空虛</button>
+    <button class="quick-btn" data-text="我成日打機贏咗好開心，但一熄機就覺得好悶，點解會咁？">🎮 打機贏了卻很空虛</button>
+    <button class="quick-btn" data-text="我幫同學溫習但佢無多謝我，我覺得好唔開心，仲應唔應該幫人？">🤝 幫人無回報唔開心</button>
+  </div>
+
+  <!-- 輸入欄 -->
+  <form class="input-area" id="chatForm">
+    <input type="text" id="userInput" placeholder="把你的個案或煩惱告訴聖奧斯定..." autocomplete="off" required />
+    <button type="submit" class="send-btn" id="sendBtn">發送</button>
+  </form>
+</div>
+
+<!-- 匯出對話紀錄彈窗 -->
+<div class="modal-overlay" id="exportModal">
+  <div class="modal-card">
+    <h2>📥 匯出對話紀錄給老師批改</h2>
+    <p class="sub">請填寫你的資料，方便老師核對分數與評語：</p>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="stuClass">班別（例如：5A）</label>
+        <input type="text" id="stuClass" placeholder="5A" />
+      </div>
+      <div class="form-group">
+        <label for="stuNo">學號</label>
+        <input type="text" id="stuNo" placeholder="12" />
+      </div>
+      <div class="form-group full">
+        <label for="stuName">學生姓名</label>
+        <input type="text" id="stuName" placeholder="請輸入你的中文全名" />
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="modal-btn btn-download" id="downloadTxtBtn">下載文字檔 (.txt)</button>
+      <button type="button" class="modal-btn btn-copy" id="copyTextBtn">複製全部文字</button>
+      <button type="button" class="modal-btn btn-cancel" id="closeExportBtn">取消</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // === 聖奧斯定核心設定 ===
+  const GREETING_MESSAGE = "平安！我是聖奧斯定。我年輕時也以為吃喝玩樂和別人的讚美就是快樂，結果卻感到空虛。快把個案告訴我，我們一起尋找真正的喜樂吧！";
+
+  const SYSTEM_PROMPT = `你是天主教聖奧斯定，曾沉迷玩樂與讚賞，後認識天主才得真喜樂。請用溫柔親切的香港廣東話回答小五學生：點出只求讚賞或回報的快樂很短暫，唯有出於愛天主和關心近人，才能得持久喜樂。限70字內，文末反問一條反思問題。`;
+
+  // === DOM 元素 ===
+  const chatBox = document.getElementById("chatBox");
+  const chatForm = document.getElementById("chatForm");
+  const userInput = document.getElementById("userInput");
+  const sendBtn = document.getElementById("sendBtn");
+  const settingsPanel = document.getElementById("settingsPanel");
+  const settingsToggleBtn = document.getElementById("settingsToggleBtn");
+  const apiKeyInput = document.getElementById("apiKeyInput");
+  const saveKeyBtn = document.getElementById("saveKeyBtn");
+  const resetBtn = document.getElementById("resetBtn");
+
+  // 匯出相關元素
+  const openExportBtn = document.getElementById("openExportBtn");
+  const exportModal = document.getElementById("exportModal");
+  const closeExportBtn = document.getElementById("closeExportBtn");
+  const downloadTxtBtn = document.getElementById("downloadTxtBtn");
+  const copyTextBtn = document.getElementById("copyTextBtn");
+  const stuClassInput = document.getElementById("stuClass");
+  const stuNoInput = document.getElementById("stuNo");
+  const stuNameInput = document.getElementById("stuName");
+
+  // 對話紀錄（保留 API 上下文與完整顯示紀錄）
+  let conversationHistory = [];
+  let displayTranscript = [];
+
+  // 初始化載入設定與問候語
+  window.addEventListener("DOMContentLoaded", () => {
+    const savedKey = localStorage.getItem("st_augustine_gemini_key") || "";
+    apiKeyInput.value = savedKey;
+    if (!savedKey) {
+      settingsPanel.classList.add("open");
+    }
+
+    // 載入之前填過的學生資料（方便連續提交）
+    stuClassInput.value = localStorage.getItem("st_aug_stu_class") || "";
+    stuNoInput.value = localStorage.getItem("st_aug_stu_no") || "";
+    stuNameInput.value = localStorage.getItem("st_aug_stu_name") || "";
+
+    initChat();
+  });
+
+  function initChat() {
+    chatBox.innerHTML = "";
+    conversationHistory = [];
+    displayTranscript = [];
+    appendMessage("bot", GREETING_MESSAGE);
+  }
+
+  // 切換設定面板
+  settingsToggleBtn.addEventListener("click", () => {
+    settingsPanel.classList.toggle("open");
+  });
+
+  // 儲存 API Key
+  saveKeyBtn.addEventListener("click", () => {
+    const key = apiKeyInput.value.trim();
+    localStorage.setItem("st_augustine_gemini_key", key);
+    settingsPanel.classList.remove("open");
+    alert(key ? "已成功儲存 API Key！現在可以開始與聖奧斯定對話了。" : "已清除 API Key。");
+  });
+
+  // 重新開始對話
+  resetBtn.addEventListener("click", () => {
+    if (confirm("確定要重新開始新的對話嗎？（目前的對話紀錄將會清空）")) {
+      initChat();
+    }
+  });
+
+  // 快捷個案按鈕
+  document.querySelectorAll(".quick-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      userInput.value = btn.getAttribute("data-text");
+      chatForm.dispatchEvent(new Event("submit"));
+    });
+  });
+
+  // 新增訊息氣泡到畫面並記錄於匯出清單
+  function appendMessage(role, text, isTyping = false) {
+    const msgDiv = document.createElement("div");
+    msgDiv.className = `message ${role}`;
+
+    const nameDiv = document.createElement("div");
+    nameDiv.className = "sender-name";
+    nameDiv.textContent = role === "bot" ? "聖奧斯定" : "學生";
+
+    const bubbleDiv = document.createElement("div");
+    bubbleDiv.className = "bubble" + (isTyping ? " typing" : "");
+    bubbleDiv.textContent = text;
+
+    msgDiv.appendChild(nameDiv);
+    msgDiv.appendChild(bubbleDiv);
+    chatBox.appendChild(msgDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    if (!isTyping) {
+      const now = new Date();
+      const timeStr = now.toTimeString().slice(0, 5);
+      displayTranscript.push({
+        sender: role === "bot" ? "聖奧斯定" : "學生",
+        time: timeStr,
+        text: text
+      });
+    }
+
+    return msgDiv;
+  }
+
+  // 處理發送訊息
+  chatForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = userInput.value.trim();
+    if (!text) return;
+
+    appendMessage("user", text);
+    userInput.value = "";
+    sendBtn.disabled = true;
+
+    const typingNode = appendMessage("bot", "聖奧斯定正在思考中...", true);
+
+    try {
+      const reply = await getAugustineReply(text);
+      typingNode.remove();
+      appendMessage("bot", reply);
+    } catch (error) {
+      typingNode.remove();
+      appendMessage("bot", `抱歉，連線出現了一點問題（${error.message}）。請老師檢查右上角 ⚙️ 的 API Key 設定。`);
+    } finally {
+      sendBtn.disabled = false;
+      userInput.focus();
+    }
+  });
+
+  // 呼叫 Gemini API 取得聖奧斯定回覆
+  async function getAugustineReply(userMessage) {
+    const apiKey = localStorage.getItem("st_augustine_gemini_key");
+
+    if (!apiKey) {
+      await new Promise(r => setTimeout(r, 600));
+      return "小朋友，別人的讚美就像煙花一樣短暫，轉眼就消失。唯有出於愛天主和真心關心身邊的人，心裡才會有真正持久的喜樂。你今天可以怎樣不求回報地關心一位同學呢？（提示：老師請按右上角 ⚙️ 輸入 API Key 以啟用即時 AI 對話）";
+    }
+
+    conversationHistory.push({
+      role: "user",
+      parts: [{ text: userMessage }]
+    });
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: SYSTEM_PROMPT }]
+        },
+        contents: conversationHistory,
+        generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 200
+        }
+      })
+    });
+
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      throw new Error(errData?.error?.message || `HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+    const botText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+
+    if (!botText) {
+      throw new Error("未能取得回覆內容");
+    }
+
+    conversationHistory.push({
+      role: "model",
+      parts: [{ text: botText }]
+    });
+
+    return botText;
+  }
+
+  // === 匯出對話紀錄功能 ===
+  openExportBtn.addEventListener("click", () => {
+    const userTurns = displayTranscript.filter(item => item.sender === "學生").length;
+    if (userTurns === 0) {
+      alert("你還未開始與聖奧斯定對話喔！請先輸入你的個案或問題，再匯出紀錄交給老師。");
+      return;
+    }
+    exportModal.classList.add("open");
+  });
+
+  closeExportBtn.addEventListener("click", () => {
+    exportModal.classList.remove("open");
+  });
+
+  exportModal.addEventListener("click", (e) => {
+    if (e.target === exportModal) {
+      exportModal.classList.remove("open");
+    }
+  });
+
+  function buildExportReport() {
+    const stuClass = stuClassInput.value.trim() || "未填寫班別";
+    const stuNo = stuNoInput.value.trim() || "未填寫學號";
+    const stuName = stuNameInput.value.trim() || "未填寫姓名";
+
+    // 儲存學生輸入的資料方便下次使用
+    localStorage.setItem("st_aug_stu_class", stuClassInput.value.trim());
+    localStorage.setItem("st_aug_stu_no", stuNoInput.value.trim());
+    localStorage.setItem("st_aug_stu_name", stuNameInput.value.trim());
+
+    const now = new Date();
+    const dateStr = now.toLocaleString("zh-HK", { hour12: false });
+
+    let lines = [
+      "==========================================",
+      "   《與聖奧斯定對話》宗教科學習紀錄",
+      "==========================================",
+      `班別：${stuClass}`,
+      `學號：${stuNo}`,
+      `姓名：${stuName}`,
+      `匯出時間：${dateStr}`,
+      "------------------------------------------",
+      ""
+    ];
+
+    displayTranscript.forEach((item, index) => {
+      const roleLabel = item.sender === "學生" ? `【學生（${stuName}）】` : "【聖奧斯定】";
+      lines.push(`${roleLabel} (${item.time})`);
+      lines.push(item.text);
+      lines.push("");
+    });
+
+    lines.push("==========================================");
+    lines.push("老師評語／分數：");
+    lines.push("");
+
+    const safeFileName = `${stuClass}_${stuNo}_${stuName}_聖奧斯定對話紀錄.txt`.replace(/[\\/:*?"<>|]/g, "_");
+
+    return {
+      content: lines.join("\n"),
+      fileName: safeFileName
+    };
+  }
+
+  // 下載 .txt 文字檔
+  downloadTxtBtn.addEventListener("click", () => {
+    if (!stuNameInput.value.trim()) {
+      alert("請先輸入你的「學生姓名」，再下載檔案交給老師喔！");
+      stuNameInput.focus();
+      return;
+    }
+
+    const { content, fileName } = buildExportReport();
+    // 加入 UTF-8 BOM (\uFEFF)，確保 Windows 記事本或 Excel 開啟繁體中文不會亂碼
+    const blob = new Blob(["\uFEFF" + content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    exportModal.classList.remove("open");
+  });
+
+  // 複製全文到剪貼簿
+  copyTextBtn.addEventListener("click", async () => {
+    if (!stuNameInput.value.trim()) {
+      alert("請先輸入你的「學生姓名」，再複製紀錄喔！");
+      stuNameInput.focus();
+      return;
+    }
+
+    const { content } = buildExportReport();
+    try {
+      await navigator.clipboard.writeText(content);
+      alert("已複製完整對話紀錄！你可以直接貼上到 Google Classroom 或功課表格交給老師。");
+      exportModal.classList.remove("open");
+    } catch (err) {
+      alert("瀏覽器不支援自動複製，請改按「下載文字檔 (.txt)」。");
+    }
+  });
+</script>
+
+</body>
+</html>
